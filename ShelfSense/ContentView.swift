@@ -8,54 +8,52 @@
 import SwiftUI
 import SwiftData
 
+enum TabSelection {
+    case home
+    case expiringSoon
+    case settings
+}
+
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    @State private var selection: TabSelection = .home
+    @AppStorage("isDarkMode") private var isDarkMode = false
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
-                }
-                .onDelete(perform: deleteItems)
+        TabView(selection: $selection) {
+            Tab(
+                "Home",
+                systemImage: "house.fill",
+                value: .home
+            ) {
+                ShelfSenseView()
             }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
 
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
+            Tab(
+                "Expiring",
+                systemImage: "calendar.badge.clock",
+                value: .expiringSoon
+            ) {
+                ExpiringSoonView()
+            }
 
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+            Tab(
+                "Settings",
+                systemImage: "gearshape.fill",
+                value: .settings
+            ) {
+                SettingsView()
             }
         }
+        .preferredColorScheme(
+            isDarkMode ? .dark : .light
+        )
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .modelContainer(
+            for: FoodItem.self,
+            inMemory: true
+        )
 }
