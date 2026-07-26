@@ -49,6 +49,17 @@ struct ItemStorageView: View {
                     .padding(.bottom, 8)
                 }
                 .scrollIndicators(.visible)
+
+                HStack(spacing: 6) {
+                        Text("Swipe to navigate")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(.thinMaterial)
+                    .clipShape(Capsule())
+                    
             }
         }
         .padding(10)

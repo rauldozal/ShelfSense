@@ -38,7 +38,8 @@ struct ItemView: View {
                     .clipped()
             } else {
                 Text(item.icon)
-                    .font(.title2)
+                    .font(.system(size: 40))
+                    .frame(width: 44, height: 44)
             }
 
             VStack(alignment: .leading) {
